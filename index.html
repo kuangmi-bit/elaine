@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨境贸易金融编排层 · 交互演示</title>
+<style>
+  :root{
+    --bg:#F4F5F7; --card:#FFFFFF; --ink:#171A1F; --sub:#5A6270; --line:#E4E7EC;
+    --accent:#1A5FB4; --accent-soft:#EAF1FA; --warn:#B45309; --warn-soft:#FEF6E7;
+    --ok:#1E7A4B; --ok-soft:#E9F5EE; --red:#B0463A; --red-soft:#FBEEEC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+    font-size:14px; line-height:1.65;
+  }
+  .topbar{
+    height:56px; background:#fff; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between; padding:0 28px; gap:16px;
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-weight:600; font-size:15px; white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:2px;background:var(--accent)}
+  .badges{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+  .badge{font-size:11.5px;border:1px solid var(--line);border-radius:4px;padding:3px 8px;background:#FAFBFC;font-weight:500;color:#4A5260;white-space:nowrap}
+  .badge.fde{border-color:#C9DCF0;background:#EFF5FB;color:var(--accent);font-weight:600}
+  .wrap{display:grid;grid-template-columns:216px 1fr;gap:24px;max-width:1240px;margin:0 auto;padding:24px 28px 64px}
+  .rail{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 12px;height:fit-content;position:sticky;top:24px}
+  .rail h4{font-size:11px;color:var(--sub);font-weight:600;letter-spacing:.06em;margin:0 8px 10px}
+  .step{display:flex;gap:10px;align-items:flex-start;padding:9px 8px;border-radius:7px;cursor:pointer;color:var(--sub);font-size:13px;line-height:1.4}
+  .step:hover{background:#F7F8FA}
+  .step.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .step.done{color:var(--ink)}
+  .num{flex:0 0 20px;height:20px;font-weight:600;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;background:#fff;margin-top:1px}
+  .step.on .num{border-color:var(--accent);background:var(--accent);color:#fff}
+  .step.done .num{border-color:var(--ok);color:var(--ok)}
+  .rail .hint{margin:14px 8px 0;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--sub)}
+  .main{min-height:640px}
+  .screen{display:none}
+  .screen.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:26px 28px}
+  h2{font-size:19px;font-weight:650;letter-spacing:-.01em}
+  h3{font-size:14px;font-weight:650;margin-bottom:8px}
+  .lead{color:var(--sub);margin-top:8px;max-width:82ch}
+  .kicker{font-size:11px;color:var(--accent);font-weight:650;letter-spacing:.08em;margin-bottom:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .box{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:#FCFCFD;min-height:88px}
+  .box h3{font-size:13px}
+  .box p{color:var(--sub);font-size:12.5px;margin-top:4px}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .tag.g{background:var(--ok-soft);color:var(--ok)}
+  .tag.w{background:var(--warn-soft);color:var(--warn)}
+  .tag.r{background:var(--red-soft);color:var(--red)}
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;color:var(--sub);font-weight:600;background:#FAFBFC}
+  td.k{color:var(--sub);width:150px}
+  .note{margin-top:16px;border-left:3px solid var(--accent);background:#F7FAFE;padding:11px 14px;border-radius:0 6px 6px 0;font-size:12.5px;color:#33415A}
+  .note.w{border-left-color:var(--warn);background:var(--warn-soft);color:#7A4A08}
+  .note.r{border-left-color:var(--red);background:var(--red-soft);color:#7A2F26}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+  .btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:7px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn.ghost{background:#fff;color:var(--sub);border-color:var(--line);font-weight:500}
+  .btn.danger{background:#fff;color:var(--red);border-color:#E3BDB6}
+  .btn:disabled{background:#C7D2E0;border-color:#C7D2E0;cursor:not-allowed}
+  .btn.sm{padding:6px 12px;font-size:12px}
+  .muted{color:var(--sub)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .pick{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:11px 14px;background:#fff;cursor:pointer;margin-bottom:8px}
+  .pick:hover{border-color:#BFCBDB;background:#FCFDFF}
+  .pick.on{border-color:var(--accent);background:var(--accent-soft)}
+  .pick b{font-size:13px}
+  .pick p{font-size:11.5px;color:var(--sub);margin-top:2px}
+  .chk{width:16px;height:16px;border:1px solid #B9C0CC;border-radius:4px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex:0 0 16px;margin-top:3px}
+  .chk.on{background:var(--accent);border-color:var(--accent)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+  .mini{font-size:11px;color:var(--sub);font-weight:600;letter-spacing:.05em}
+  .voucher{border:1px solid #C9DCF0;border-radius:10px;padding:16px 18px;background:#F8FBFE;margin-top:14px}
+  .voucher .vh{display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .voucher .vid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--accent);font-weight:600}
+  .flow5{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr 22px 1fr 22px 1fr;align-items:center;gap:5px;margin-top:14px}
+  .node{border:1px solid var(--line);border-radius:8px;padding:9px 8px;background:#fff;text-align:center}
+  .node b{font-size:12px;display:block}
+  .node span{display:block;font-size:10.5px;color:var(--sub);margin-top:2px;line-height:1.4}
+  .node.hot{background:var(--accent);border-color:var(--accent)}
+  .node.hot b,.node.hot span{color:#fff}
+  .arrow{text-align:center;color:#B9C0CC;font-size:13px}
+  .tl{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+  .tl .it{border-top:2px solid var(--line);padding:8px 6px 0 0}
+  .tl .it b{display:block;font-size:12px;margin-top:4px}
+  .tl .it span{display:block;font-size:11px;color:var(--sub);line-height:1.45}
+  .tl .it .wk{font-size:11px;color:var(--accent);font-weight:650}
+  .req{border:1px dashed #C9D1DC;border-radius:8px;padding:12px 14px;margin-top:14px;background:#FCFDFF;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  @media (max-width:960px){ .wrap{grid-template-columns:1fr} .rail{position:static} .grid2,.grid3,.two{grid-template-columns:1fr} .flow5,.tl{grid-template-columns:1fr} .arrow{display:none} }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>跨境贸易金融编排层 · 交互演示</div>
+  <div class="badges">
+    <span class="badge fde">FDE 能力演示推演稿 · 非立项交付版本</span>
+    <span class="badge">数据为虚构 · 演示用</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="rail">
+    <h4>演示路径</h4>
+    <div class="step on" data-i="0"><span class="num">0</span><span>概览与定位</span></div>
+    <div class="step" data-i="1"><span class="num">1</span><span>商户分项授权</span></div>
+    <div class="step" data-i="2"><span class="num">2</span><span>取数与凭证签发</span></div>
+    <div class="step" data-i="3"><span class="num">3</span><span>银行视图与撤销</span></div>
+    <div class="step" data-i="4"><span class="num">4</span><span>判据与阶段 0</span></div>
+    <div class="step" data-i="5"><span class="num">5</span><span>假设与边界</span></div>
+    <div class="hint">6 屏 · 约 5 分钟<br>← → 方向键翻页</div>
+  </div>
+
+  <div class="main">
+
+    <!-- 0 概览 -->
+    <section class="screen on" data-s="0">
+      <div class="card">
+        <div class="kicker">01 · 定位</div>
+        <h2>商业港已把政务、通关、收支做成一办，融资还缺一个入口</h2>
+        <p class="lead">这一层不做单证系统、不做独立平台，只做「金融这一办」的入口：一个受托于商户的 Agent，把交易、通关、退税、结算数据，组合成可签发、可授权、可披露的凭证，交给体系外的银行换授信。</p>
+
+        <div class="grid3">
+          <div class="box"><h3>可签发</h3><p>签发方签名，字段带来源与可披露粒度；不是"参考数据"。</p></div>
+          <div class="box"><h3>可授权</h3><p>逐笔、字段级、可撤销的状态机；撤销即时生效。</p></div>
+          <div class="box"><h3>可披露</h3><p>银行只看到商户授权给它的那一份，不能检索、不能批量查。</p></div>
+        </div>
+
+        <div class="flow5">
+          <div class="node"><b>商户</b><span>授权</span></div>
+          <div class="arrow">→</div>
+          <div class="node hot"><b>编排层</b><span>受托 Agent</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>取数</b><span>交易·通关·退税·结算</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>凭证</b><span>签发·授权·披露</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>体系外银行</b><span>L1→L2→L3</span></div>
+        </div>
+
+        <div class="note"><b>三条边界（不做）：</b>不碰货物流、不下授信结论、不做信用评分。它在四个角色前各有约束：对商户只做受托处理、对商业港只取数、对银行不检索不替代尽调、对内全部留痕审计。</div>
+
+        <div class="foot">
+          <span class="muted" style="font-size:12px">演示数据：广州某进出口有限公司（虚构）· 星海银行广州分行（虚构）</span>
+          <button class="btn" onclick="go(1)">开始演示</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 商户授权 -->
+    <section class="screen" data-s="1">
+      <div class="card">
+        <div class="kicker">02 · 商户侧 · 分项授权（V2）</div>
+        <h2>不是一次"一揽子授权"，而是逐笔、字段级、可撤销</h2>
+        <p class="lead">商户自己决定给哪家银行、给哪些字段、给多久。编排层不预设接收机构、不推荐、不多取。</p>
+
+        <div class="two">
+          <div>
+            <div class="mini">授权给哪家银行（体系外）</div>
+            <div class="pick on" id="bankPick" style="margin-top:8px">
+              <span class="chk on" id="bankChk">✓</span>
+              <div><b>星海银行广州分行</b><p>体系外 · 分行风控 · 未与商业港有关联</p></div>
+            </div>
+            <div class="mini" style="margin-top:14px">授权方式</div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <span class="tag g">逐笔授权 · 本笔</span>
+              <span class="tag">有效期至本笔结束</span>
+              <span class="tag">可随时撤销</span>
+            </div>
+            <div class="mini" style="margin-top:14px">业务</div>
+            <p class="muted" style="font-size:12.5px">商户：广州某进出口有限公司 · 出口收汇 ¥4,820,000 · 申请一笔 90 天融资</p>
+          </div>
+
+          <div>
+            <div class="mini">授权字段（勾选的才会进入凭证）</div>
+            <div id="fieldList" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <div class="note"><b>撤销的真实边界：</b>撤销只阻断后续查询，无法收回银行侧已留存的数据副本；后者按授权约定到期销毁——这是 V2 要问银行的合规卡点。</div>
+
+        <div class="foot">
+          <button class="btn ghost" onclick="go(0)">上一步</button>
+          <span class="muted" style="font-size:12px">已选 <b id="picked">3</b> 个字段</span>
+          <button class="btn" id="authBtn" onclick="authorize()">授权并生成凭证 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 取数与凭证签发 -->
+    <section class="screen" data-s="2">
+      <div class="card">
+        <div class="kicker">03 · 编排层 · 取数与凭证签发</div>
+        <h2>每个字段写清：谁签发、可披露给谁、能替代哪份单证</h2>
+
+        <div class="flow5">
+          <div class="node"><b>① 授权</b><span>逐笔·字段级</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>② 取数</b><span>按授权调取</span></div>
+          <div class="arrow">→</div>
+          <div class="node hot"><b>③ 凭证</b><span>签发方签名</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>④ 披露</b><span>按粒度</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>⑤ 回执</b><span>可核对</span></div>
+        </div>
+
+        <div class="voucher">
+          <div class="vh">
+            <div style="display:flex;gap:8px;align-items:center"><span class="vid" id="voucherId">VC-2026-1217-0001</span><span class="tag">演示凭证</span></div>
+            <span class="muted" style="font-size:11.5px">接收方：星海银行广州分行</span>
+          </div>
+          <table id="voucherTable" style="margin-top:8px"></table>
+          <div class="mono muted" style="margin-top:8px" id="sigLine"></div>
+        </div>
+
+        <div class="note">「交易、通关、退税」由商业港签发、「结算」由支付主体（中金支付 / GPX）签发——属本推演假设（见第 6 屏）；串起来的字段可回链到一票贸易。</div>
+
+        <div class="foot">
+          <button class="btn ghost" onclick="go(1)">返回修改授权</button>
+          <button class="btn" onclick="go(3)">下一步：银行看到什么 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 银行视图与撤销 -->
+    <section class="screen" data-s="3">
+      <div class="card">
+        <div class="kicker">04 · 体系外银行 · 只看到授权的那一份</div>
+        <h2>没有搜索框、没有商户池，只有商户授权给这一家银行的一份凭证</h2>
+        <p class="lead">机构界面刻意做窄：不能检索未授权商户，不能批量查询。这是「受托处理」合规成立的前提。</p>
+
+        <div id="bankTable"></div>
+
+        <div id="reqBox" class="req">
+          <div>
+            <b style="font-size:13px">银行请求补充字段</b>
+            <p class="muted" id="reqText" style="font-size:12.5px;margin-top:2px">风控追问：「请补充报关单号、退税状态」——由商户授权后再披露，编排层不能自行决定。</p>
+          </div>
+          <div style="display:flex;gap:8px;white-space:nowrap">
+            <button class="btn sm ghost" onclick="denyReq()">商户拒绝</button>
+            <button class="btn sm" onclick="allowReq()">商户同意补充</button>
+          </div>
+        </div>
+
+        <div id="revokedBox" class="note r" style="display:none">
+          <b>授权已撤销。</b>后续查询立即被阻断（状态机即时生效）；<b>已交付该行的副本无法回收</b>，按授权约定到期销毁——这是 V2 模式的最大合规卡点。
+        </div>
+
+        <div class="note w" id="l1Box" style="display:none">
+          <span class="tag w">示意</span> 演示里银行"看到了"不等于 L1 通过。<br>
+          <b>L1</b> ＝ 银行书面认可字段清单与替代关系；<b>L2</b> ＝ 基于数据包完成一次真实审批；<b>L3</b> ＝ 基于已签发凭证放出第一笔款。<br>
+          本屏仅为字段级披露的示意，不是判据结果。
+        </div>
+
+        <div class="foot">
+          <button class="btn ghost" onclick="go(2)">上一步</button>
+          <div style="display:flex;gap:8px">
+            <button class="btn danger" id="revBtn" onclick="revoke()">撤销本笔授权</button>
+            <button class="btn" onclick="go(4)">下一步：判据与阶段 0 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 判据与阶段0 -->
+    <section class="screen" data-s="4">
+      <div class="card">
+        <div class="kicker">05 · 验证设计</div>
+        <h2>三级判据守住「体系外采信」，阶段 0 只测三件增量</h2>
+
+        <table>
+          <tr><th style="width:60px">级别</th><th>门槛</th><th>证明什么</th></tr>
+          <tr><td class="k"><b>L1</b></td><td>体系外银行书面认可字段清单与替代关系</td><td>口径成立：字段能替代哪几份单证，双方标准一致</td></tr>
+          <tr><td class="k"><b>L2</b></td><td>该行基于数据包完成一次真实审批（额度可小）</td><td>采信成立：风控愿用自己的签字为数据背书</td></tr>
+          <tr><td class="k"><b>L3</b></td><td>该行基于已签发凭证放出第一笔款</td><td>闭环成立：数据可换真金白银</td></tr>
+        </table>
+
+        <div class="grid3">
+          <div class="box"><h3><span class="tag">V1 凭证化</span></h3><p>签发方签名字段，银行是否当作单证替代，而不只是「参考数据」。</p></div>
+          <div class="box"><h3><span class="tag">V2 分项授权</span></h3><p>逐笔、可撤销、字段级授权，合规能否接受（含「已交付副本不可回收」）。</p></div>
+          <div class="box"><h3><span class="tag">V3 边际替代</span></h3><p>普遍场景仍强制要报关单／合同原件 → 记「未替代」；个案纸质兜底不判失败。</p></div>
+        </div>
+
+        <div class="tl">
+          <div class="it"><div class="wk">1–2 周</div><b>0.1 基线对照</b><span>PingPong／连连为主，义乌、一达通为辅</span></div>
+          <div class="it"><div class="wk">2–3 周</div><b>0.2 逐字段对标</b><span>候选字段 ≤ 12 个</span></div>
+          <div class="it"><div class="wk">4–6 周</div><b>0.3 银行认可 L1</b><span>1 家体系外银行书面</span></div>
+          <div class="it"><div class="wk">6–10 周</div><b>0.4 单商户跑通 L2</b><span>区外支付侧存量商户</span></div>
+          <div class="it"><div class="wk">10–12 周</div><b>0.5 增量测试</b><span>同一银行、同一商户对比</span></div>
+        </div>
+
+        <div class="note"><b>三种结果，不是"通过/不通过"：</b>① 银行采信且有边际 → 进入 M2；② 只认结算流水 → 记「价值在支付侧」，不宣称商业港场景成立；③ 拒收 → 机制不成立。<br>阶段 0 用支付侧存量商户（区外）先跑；不因商业港未运营而降低体系外标准。</div>
+
+        <div class="foot">
+          <button class="btn ghost" onclick="go(3)">上一步</button>
+          <button class="btn" onclick="go(5)">下一步：假设与边界 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 假设与边界 -->
+    <section class="screen" data-s="5">
+      <div class="card">
+        <div class="kicker">06 · 假设与边界</div>
+        <h2>这份演示是 FDE 能力演示推演稿，不是立项方案</h2>
+        <p class="lead">本材料用于演示从业务问题分析、方案构思直至 MVP 原型验证的完整设计思路。文中包含多组业务假设，均为推演需要；正式落地方案需在入职后通过实地业务访谈、机构调研、政策确认后重新输出。</p>
+
+        <table>
+          <tr><th style="width:34px">#</th><th>推演假设</th><th style="width:170px">入职后待调研确认点</th><th style="width:230px">假设失效的影响</th></tr>
+          <tr><td class="k">1</td><td>商业港与支付主体（中金支付、GPX）同属一个集团，数据、规则、通道可统一协调</td><td>股权、组织、数据互通权限</td><td>四类签发方闭环不成立，整套闭环方案需切换为体系外模式</td></tr>
+          <tr><td class="k">2</td><td>商业港可作为交易、通关、退税凭证的签发方，对外输出带签发签名的凭证</td><td>政务数据使用权限、政策合规性</td><td>只能用第三方政务平台原始数据，无法自建凭证签发链路</td></tr>
+          <tr><td class="k">3</td><td>银行可接受逐笔、字段级、可撤销的 Agent 授权模式（撤销不可收回已留副本）</td><td>多家银行风控、法务合规访谈</td><td>V2 核心增量不可落地，退回现有批量机构授权</td></tr>
+          <tr><td class="k">4</td><td>可借鉴一达通「按结算流水乘系数」做预授信规则</td><td>银行对单一结算流水授信的接受度</td><td>M2 预授信方案需重构；一达通为外综服，仅作形式参照</td></tr>
+        </table>
+
+        <div class="note w"><b>演示中所用数据均为虚构</b>（商户、银行、金额、单证编号）。页面里的「签发方签名」为格式示意，不是真实密码学签名。本演示不构成任何授信结论或对外承诺。</div>
+
+        <div class="foot">
+          <button class="btn ghost" onclick="go(4)">上一步</button>
+          <button class="btn" onclick="go(0)">回到开头</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  var cur = 0, N = 6;
+
+  var FIELDS = [
+    {id:'settle', nm:'结算金额', val:'USD 668,000 / 折合 CNY 4,820,000', src:'支付主体（中金支付 / GPX）', gran:'任一家银行', on:true, alt:'结算凭证'},
+    {id:'date',   nm:'收汇日期', val:'2026-12-08',                         src:'支付主体（中金支付 / GPX）', gran:'任一家银行', on:true, alt:'结算凭证'},
+    {id:'order',  nm:'订单号',   val:'PO-2026-8842',                       src:'商业港（假设）',            gran:'授权银行',   on:true, alt:'交易凭证'},
+    {id:'customs',nm:'报关单号', val:'514120260612345678',                 src:'商业港（假设）',            gran:'授权银行（逐笔）', on:false, alt:'通关凭证'},
+    {id:'tax',    nm:'退税状态', val:'已申报',                              src:'商业港（假设）',            gran:'授权银行',   on:false, alt:'退税凭证'},
+    {id:'cp',     nm:'交易对手名称', val:'HONGKONG ATLAS TRADING LTD',     src:'商业港（假设）',            gran:'仅限主通路征信机构', on:false, alt:'交易凭证'}
+  ];
+  function fLabel(f){ return f.nm + '（' + f.val + '）'; }
+
+  var state = { authorized:false, extra:false, denied:false, revoked:false };
+
+  function go(i){
+    if(i<0 || i>=N) return;
+    cur = i;
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.toggle('on', +s.dataset.s===i); });
+    document.querySelectorAll('.step').forEach(function(s){
+      var k = +s.dataset.i;
+      s.classList.toggle('on', k===i);
+      s.classList.toggle('done', k<i);
+    });
+    if(i===2) renderVoucher();
+    if(i===3) renderBank();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function renderFields(){
+    var el = document.getElementById('fieldList');
+    el.innerHTML = '';
+    FIELDS.forEach(function(f){
+      var d = document.createElement('div');
+      d.className = 'pick' + (f.on ? ' on' : '');
+      d.innerHTML = '<span class="chk'+(f.on?' on':'')+'">'+(f.on?'✓':'')+'</span>'
+        + '<div><b>'+fLabel(f)+'</b><p>签发方：'+f.src+' · 可披露：'+f.gran+'</p></div>';
+      d.onclick = function(){ f.on = !f.on; renderFields(); updatePicked(); };
+      el.appendChild(d);
+    });
+  }
+  function updatePicked(){
+    var n = FIELDS.filter(function(f){return f.on;}).length;
+    document.getElementById('picked').textContent = n;
+    document.getElementById('authBtn').disabled = n === 0;
+  }
+  function authorize(){
+    state.authorized = true;
+    state.revoked = false;
+    state.extra = false;
+    state.denied = false;
+    var em = document.getElementById('extraMsg');
+    if(em) em.parentNode.removeChild(em);
+    go(2);
+  }
+
+  function visibleFields(){
+    return FIELDS.filter(function(f){ return f.on; });
+  }
+  function reqFields(){
+    return FIELDS.filter(function(f){ return !f.on && (f.id==='customs'||f.id==='tax'); });
+  }
+
+  function renderVoucher(){
+    var t = document.getElementById('voucherTable');
+    var rows = visibleFields();
+    var html = '<tr><th>字段</th><th>签发方</th><th>可披露粒度</th><th>可替代</th></tr>';
+    if(rows.length === 0){
+      html += '<tr><td colspan="4" class="muted">尚未授权任何字段——返回上一屏勾选。</td></tr>';
+    }
+    rows.forEach(function(f){
+      html += '<tr><td>'+f.nm+'<br><span class="mono muted">'+f.val+'</span></td><td>'+f.src+'</td><td>'+f.gran+'</td><td>'+f.alt+'</td></tr>';
+    });
+    t.innerHTML = html;
+    document.getElementById('sigLine').textContent =
+      '签发方签名（示意）：trade-port · pay-entity · 摘要 8f3c…a91d（演示值，非真实签名） · 凭证 VC-2026-1217-0001';
+  }
+
+  function renderBank(){
+    var t = document.getElementById('bankTable');
+    var rows = visibleFields();
+    var html = '<table style="margin-top:10px"><tr><th>字段（仅授权部分）</th><th>值</th><th>来源签发方</th></tr>';
+    if(rows.length === 0){
+      html += '<tr><td colspan="3" class="muted">本次授权未包含字段。</td></tr>';
+    }
+    rows.forEach(function(f){
+      html += '<tr><td class="k">'+f.nm+'</td><td>'+f.val+'</td><td>'+f.src+'</td></tr>';
+    });
+    html += '</table>';
+    var hidden = FIELDS.length - rows.length;
+    html += '<div class="muted" style="font-size:12px;margin-top:8px">未授权字段 '+hidden+' 个：在本页不可见、不可检索、不可追问。</div>';
+    t.innerHTML = html;
+
+    var reqBox = document.getElementById('reqBox');
+    var revokedBox = document.getElementById('revokedBox');
+    var l1Box = document.getElementById('l1Box');
+    var revBtn = document.getElementById('revBtn');
+    if(state.revoked){
+      reqBox.style.display = 'none';
+      revokedBox.style.display = 'block';
+      l1Box.style.display = 'none';
+      revBtn.disabled = true;
+      var em0 = document.getElementById('extraMsg');
+      if(em0) em0.style.display = 'none';
+    } else {
+      revokedBox.style.display = 'none';
+      l1Box.style.display = 'block';
+      revBtn.disabled = false;
+      var rf = reqFields();
+      var reqText = document.getElementById('reqText');
+      if(state.extra || state.denied){
+        reqBox.style.display = 'none';
+        var e = document.getElementById('extraMsg');
+        if(!e){ e = document.createElement('div'); e.id = 'extraMsg'; e.className = 'note'; e.style.marginTop = '10px'; l1Box.parentNode.insertBefore(e, l1Box); }
+        e.style.display = 'block';
+        e.innerHTML = state.extra
+          ? '<b>商户已同意补充：</b>新增授权 报关单号、退税状态（逐笔）。编排层只按商户授权取数，不能自行决定。'
+          : '<b>商户拒绝补充：</b>该银行本次只能基于已授权字段进行 L1 书面认可评估，缺的字段记入缺口清单。';
+      } else if(rf.length === 0){
+        reqBox.style.display = 'none';
+        var e2 = document.getElementById('extraMsg');
+        if(e2) e2.parentNode.removeChild(e2);
+      } else {
+        if(reqText) reqText.innerHTML = '风控追问：「请补充' + rf.map(function(f){return f.nm;}).join('、') + '」——由商户授权后再披露，编排层不能自行决定。';
+        reqBox.style.display = 'flex';
+      }
+    }
+  }
+  function allowReq(){ FIELDS.forEach(function(f){ if(f.id==='customs'||f.id==='tax') f.on = true; }); state.extra = true; state.denied = false; renderBank(); }
+  function denyReq(){ state.denied = true; state.extra = false; renderBank(); }
+  function revoke(){ state.revoked = true; renderBank(); }
+
+  renderFields();
+  updatePicked();
+
+  document.querySelectorAll('.step').forEach(function(s){
+    s.addEventListener('click', function(){ go(+s.dataset.i); });
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight') go(cur+1);
+    if(e.key === 'ArrowLeft') go(cur-1);
+  });
+</script>
+</body>
+</html>
